@@ -1,0 +1,22 @@
+{
+  "name": "private-policy-keystore",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "vectors": "node ref/gen-vectors.ts",
+    "test:ref": "node --test ref/*.test.ts",
+    "test:sol": "forge test",
+    "e2e": "node ref/e2e.ts",
+    "check": "npx tsc --noEmit",
+    "test": "npm run check && npm run test:ref && npm run test:sol && npm run e2e"
+  },
+  "dependencies": {
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@ethereumjs/mpt": "^10.2.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
