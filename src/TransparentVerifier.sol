@@ -70,8 +70,7 @@ contract TransparentVerifier is IKeystoreVerifier {
 
     /// @dev root => (POLICY_STORE_ADDRESS, policy_key) => value, or zero if the slot is proven absent.
     function _readStore(bytes32 root, Witness memory w) private view returns (bytes32) {
-        bytes memory account =
-            MerklePatricia.get(root, keccak256(abi.encodePacked(policyStore)), w.accountProof);
+        bytes memory account = MerklePatricia.get(root, keccak256(abi.encodePacked(policyStore)), w.accountProof);
         // A root from before the store existed says nothing about policies in it.
         if (account.length == 0) revert StoreAccountMissing();
         MerklePatricia.Item[] memory fields = MerklePatricia.list(account);

@@ -1,0 +1,29 @@
+name: test
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: recursive, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.10.0 }
+      - run: npm ci && forge build
+      - run: npm test
+      - run: npm run vectors && git diff --exit-code vectors
+  leanvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      # The build is for this machine's own CPU, so it is not cached for another.
+      - run: npm ci && npm run leanvm:build
+      - run: npm run test:leanvm
+      - run: npm run leanvm:vectors && git diff --exit-code vectors

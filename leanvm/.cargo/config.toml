@@ -1,0 +1,3 @@
+# The prover needs the CPU's own vector instructions to be fast. Binaries do not move between machines.
+[build]
+rustflags = ["-C", "target-cpu=native"]

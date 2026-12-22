@@ -77,7 +77,10 @@ contract VectorsTest is Test {
         assertEq(salt, vm.parseJsonBytes32(j, ".salt"));
         assertEq(KeystoreHash.policyCommitment(secret, vm.parseJsonBytes32(j, ".policyHash")), key);
         assertEq(KeystoreHash.senderPolicyHash(salt, key), vm.parseJsonBytes32(j, ".senderPolicyHash"));
-        assertEq(KeystoreHash.senderCommitment(vm.parseJsonAddress(j, ".account")), vm.parseJsonBytes32(j, ".senderCommitment"));
+        assertEq(
+            KeystoreHash.senderCommitment(vm.parseJsonAddress(j, ".account")),
+            vm.parseJsonBytes32(j, ".senderCommitment")
+        );
         assertEq(KeystoreHash.commitmentSlot(key), vm.parseJsonBytes32(j, ".commitmentSlot"));
         assertEq(
             KeystoreHash.updateSighash(
@@ -85,6 +88,28 @@ contract VectorsTest is Test {
             ),
             vm.parseJsonBytes32(j, ".updateSighash")
         );
+    }
+
+    /// The Rust program and this library hash the public inputs to the same statement.
+    function test_leanvmStatements() public {
+        string memory json = vm.readFile("vectors/leanvm.json");
+        uint256 count = vm.parseJsonUint(json, ".count");
+        assertGt(count, 30);
+        for (uint256 i; i < count; i++) {
+            string memory at = string.concat(".vectors[", vm.toString(i), "]");
+            PublicInputs memory inputs =
+                abi.decode(vm.parseJsonBytes(json, string.concat(at, ".encodedInputs")), (PublicInputs));
+            if (inputs.policyKeyPublic.isSome != inputs.policyHashPublic.isSome) {
+                vm.expectRevert();
+                this.statement(inputs);
+            } else {
+                assertEq(this.statement(inputs), vm.parseJsonBytes32(json, string.concat(at, ".statement")));
+            }
+        }
+    }
+
+    function statement(PublicInputs memory inputs) external pure returns (bytes32) {
+        return KeystoreHash.statement(inputs);
     }
 
     function read(bytes32 root, bytes32 path, bytes[] memory proof) external pure returns (bytes memory) {

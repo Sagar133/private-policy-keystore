@@ -15,6 +15,7 @@ export const policyDigest = (sighash: Hex, isUpdate: boolean) =>
   keccak256(encodeAbiParameters([{ type: 'bytes32' }, { type: 'bool' }, { type: 'bytes32' }], [TAG, isUpdate, sighash]))
 
 export async function signPolicy(keys: Hex[], sighash: Hex, isUpdate: boolean): Promise<Hex> {
+  if (keys.length === 0) return '0x' // viem's concat of nothing is not a hex string
   const sorted = [...keys].sort((a, b) => (BigInt(privateKeyToAddress(a)) < BigInt(privateKeyToAddress(b)) ? -1 : 1))
   const hash = policyDigest(sighash, isUpdate)
   return concat(await Promise.all(sorted.map((privateKey) => sign({ hash, privateKey, to: 'hex' }))))
@@ -35,4 +36,11 @@ export async function approves(policy: Hex, sighash: Hex, isUpdate: boolean, sig
     last = BigInt(who)
   }
   return true
+}
+
+/** k-of-n ECDSA, the policy the Solidity model uses. */
+export const ecdsa = {
+  policy: async (spend: number, update: number, keys: Hex[]) => encodePolicy(spend, update, keys.map((k) => privateKeyToAddress(k))),
+  sign: (_keys: Hex[], by: Hex[], sighash: Hex, isUpdate: boolean) => signPolicy(by, sighash, isUpdate),
+  approves,
 }

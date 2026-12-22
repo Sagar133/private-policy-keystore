@@ -37,3 +37,14 @@ Is a missing store account an unset policy, or an invalid proof?
 The policy receives `sighash`, `root` and `is_update`, so it cannot tell which account is spending unless
 `sighash` covers the account. It does under EIP-8141, but a privacy protocol or L2 defines its own.
 **Here:** the account's sighash includes its address and chain ID.
+
+### 7. The leanVM statement
+A leanVM proof has one public input, two 128-bit cells. The draft lists six public inputs and does not say how they
+become one.
+**Here:** a Keccak hash of all six and the two NULL flags. **Vectors:** `statement` in `leanvm.json`.
+
+### 8. Whose recent roots?
+The draft reads state roots from EIP-8272 under "the source under which the protocol writes state roots". EIP-8272
+identifies a source by address and salt, and neither document names one. EIP-8272 also accepts roots up to 8191 slots
+old, so a shorter limit is the account's to check.
+**Here:** the source is a constructor argument and the account checks the age. **File:** `RecentRootAccount.sol`.

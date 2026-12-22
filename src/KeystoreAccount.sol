@@ -42,10 +42,13 @@ contract KeystoreAccount {
 
     /// @notice The escape hatch: names the policy key and reads the store directly. Works even if
     /// the state tree changes shape, but links this account to `policyKey` in public.
-    function executeWithPublicKey(address to, uint256 value, bytes calldata data, bytes32 policyKey, bytes calldata proof)
-        external
-        returns (bytes memory)
-    {
+    function executeWithPublicKey(
+        address to,
+        uint256 value,
+        bytes calldata data,
+        bytes32 policyKey,
+        bytes calldata proof
+    ) external returns (bytes memory) {
         return _execute(
             to,
             value,
@@ -69,7 +72,7 @@ contract KeystoreAccount {
         MaybeBytes32 memory policyKeyPublic,
         MaybeBytes32 memory policyHashPublic,
         bytes calldata proof
-    ) private returns (bytes memory) {
+    ) internal returns (bytes memory) {
         PublicInputs memory inputs = PublicInputs({
             senderCommitment: KeystoreHash.senderCommitment(address(this)),
             sighash: spendSighash(to, value, data),

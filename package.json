@@ -5,11 +5,17 @@
   "license": "MIT",
   "scripts": {
     "vectors": "node ref/gen-vectors.ts",
+    "conform": "node ref/conform.ts",
+    "fuzz": "node ref/fuzz.ts",
+    "try": "node ref/try.ts",
+    "check": "npx tsc --noEmit",
     "test:ref": "node --test ref/*.test.ts",
     "test:sol": "forge test",
     "e2e": "node ref/e2e.ts",
-    "check": "npx tsc --noEmit",
-    "test": "npm run check && npm run test:ref && npm run test:sol && npm run e2e"
+    "test": "npm run check && npm run test:ref && npm run test:sol && npm run e2e && npm run conform -- typescript && npm run conform -- solidity && npm run fuzz",
+    "leanvm:build": "cd leanvm && cargo build --release --locked",
+    "leanvm:vectors": "node ref/gen-leanvm.ts",
+    "test:leanvm": "cd leanvm && cargo test --release --locked && cd .. && npm run conform -- leanvm && npm run fuzz -- --against leanvm"
   },
   "dependencies": {
     "viem": "^2.58.15"

@@ -96,7 +96,8 @@ contract PolicyStoreTest is Test {
     }
 
     function test_spendCannotBeReplayed() public {
-        KeystoreAccount account = new KeystoreAccount{value: 1 ether}(store, KeystoreHash.senderPolicyHash(_salt(0), key));
+        KeystoreAccount account =
+            new KeystoreAccount{value: 1 ether}(store, KeystoreHash.senderPolicyHash(_salt(0), key));
         address to = makeAddr("to");
         bytes memory proof = _spend(0, OLD, oldPolicy, account.spendSighash(to, 1, ""));
         account.executeWithPublicKey(to, 1, "", key, proof);
@@ -124,7 +125,11 @@ contract PolicyStoreTest is Test {
         return _witness(bytes32(0), policy, _sign(pk, sighash, true));
     }
 
-    function _spend(uint64 index, uint256 pk, bytes memory policy, bytes32 sighash) private view returns (bytes memory) {
+    function _spend(uint64 index, uint256 pk, bytes memory policy, bytes32 sighash)
+        private
+        view
+        returns (bytes memory)
+    {
         return _witness(_salt(index), policy, _sign(pk, sighash, false));
     }
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
+import {PublicInputs} from "../interfaces/IKeystoreVerifier.sol";
+
 /// @notice Every hash the ERC defines, in one place. All inputs are fixed width and packed.
 library KeystoreHash {
     /// KECCAK256(secret, policy)
@@ -26,6 +28,25 @@ library KeystoreHash {
         returns (bytes32)
     {
         return keccak256(abi.encodePacked(uint64(block.chainid), store, policyKey, nonce, newCommitment));
+    }
+
+    /// The one word a leanVM proof is for: a hash of every public input. A verifier contract for leanVM proofs would
+    /// compute this and check the proof against it. The encoding is this model's: docs/LEANVM.md.
+    function statement(PublicInputs memory p) internal pure returns (bytes32) {
+        require(p.policyKeyPublic.isSome == p.policyHashPublic.isSome);
+        bytes16 flags = bytes16(abi.encodePacked(!p.senderPolicyHash.isSome, p.policyKeyPublic.isSome));
+        return keccak256(
+            abi.encodePacked(
+                "PPKS statement 1",
+                flags,
+                p.senderCommitment,
+                p.sighash,
+                p.root,
+                p.senderPolicyHash.isSome ? p.senderPolicyHash.value : bytes32(0),
+                p.policyKeyPublic.isSome ? p.policyKeyPublic.value : bytes32(0),
+                p.policyHashPublic.isSome ? p.policyHashPublic.value : bytes32(0)
+            )
+        );
     }
 
     /// Storage slot of policyCommitments[A]: KECCAK256(A, 0)

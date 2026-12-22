@@ -1,0 +1,21 @@
+[package]
+name = "keystore-leanvm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# leanVM is not published on crates.io and is not stable, so every crate is pinned to one commit.
+[dependencies]
+isa = { git = "https://github.com/leanEthereum/leanVM", rev = "9c35d8392099d4938c52b251a8bbc575d64e11db" }
+keccak256 = { git = "https://github.com/leanEthereum/leanVM", rev = "9c35d8392099d4938c52b251a8bbc575d64e11db" }
+lean_sphincs = { git = "https://github.com/leanEthereum/leanVM", rev = "9c35d8392099d4938c52b251a8bbc575d64e11db" }
+lean_vm_core = { git = "https://github.com/leanEthereum/leanVM", rev = "9c35d8392099d4938c52b251a8bbc575d64e11db" }
+primitives = { git = "https://github.com/leanEthereum/leanVM", rev = "9c35d8392099d4938c52b251a8bbc575d64e11db" }
+zkdsl_compiler = { git = "https://github.com/leanEthereum/leanVM", rev = "9c35d8392099d4938c52b251a8bbc575d64e11db" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

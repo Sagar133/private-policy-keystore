@@ -1,7 +1,7 @@
 import { keccak256, type Address, type Hex } from 'viem'
 import * as H from './hash.ts'
 import { accountStorageRoot, readTrie, storageWord } from './mpt.ts'
-import { approves } from './policy.ts'
+import { approves as ecdsaApproves } from './policy.ts'
 
 export interface PublicInputs {
   senderCommitment: Hex
@@ -27,8 +27,11 @@ export type Reason =
   | 'SenderPolicyHashMismatch' | 'PublicPairMismatch' | 'PublicPolicyMismatch' | 'BadProof'
   | 'StoreAccountMissing' | 'BranchValueMismatch' | 'PolicyCommitmentMismatch' | 'PolicyRejected'
 
+/** The inner policy's check. The draft makes this a LeanVM program of the user's choice. */
+export type Approves = (policy: Hex, sighash: Hex, isUpdate: boolean, signature: Hex) => Promise<boolean>
+
 /** POLICY_KEYSTORE_PROGRAM as an ordinary function. Returns null if it accepts, or why it rejects. */
-export async function run(store: Address, pub: PublicInputs, w: Witness): Promise<Reason | null> {
+export async function run(store: Address, pub: PublicInputs, w: Witness, approves: Approves = ecdsaApproves): Promise<Reason | null> {
   const isUpdate = pub.senderPolicyHash === null
   if (!isUpdate && pub.senderPolicyHash !== H.senderPolicyHash(w.salt, w.policyKey)) return 'SenderPolicyHashMismatch'
 
